@@ -105,7 +105,7 @@
 <body>
 <div class="topbar">
   <div class="brand">Presentismo <span>/ KZero</span></div>
-  <div class="updated">Actualizado: 13/12/2026 20:34</div>
+  <div class="updated">Actualizado: 13/12/2026 20:48</div>
 </div>
 <div class="metrics">
   <div class="metric"><div class="metric-label">Dotaci&oacute;n</div><div class="metric-value b" id="m-dot">-</div></div>
@@ -295,6 +295,11 @@ function render() {
     for (var r=0; r<filas.length; r++) {
       var row = filas[r];
       var badgeClass = row.turno === "Turno 1" ? "badge-t1" : "badge-t2";
+      var fiISO = "";
+      if (row.fi && row.fi.indexOf("/") > 0) {
+        var fp = row.fi.split("/");
+        if (fp.length === 3) fiISO = fp[2] + "-" + fp[1] + "-" + fp[0];
+      }
       html += '<tr class="emp">';
       html += '<td class="name" title="' + row.nombre + '">' + row.nombre + '</td>';
       html += '<td class="leg">' + row.legajo + '</td>';
@@ -302,7 +307,9 @@ function render() {
       html += '<td class="fi">' + (row.fi || "-") + '</td>';
       for (var f=0; f<FECHAS_VISIBLES.length; f++) {
         var fecha = FECHAS_VISIBLES[f];
-        if (fecha in row.aus) {
+        if (fiISO && fecha < fiISO && !(fecha in row.aus)) {
+          html += '<td class="day-cell"><span style="color:var(--hint)">&#8212;</span></td>';
+        } else if (fecha in row.aus) {
           var ausData = row.aus[fecha];
           var coment = (ausData.c || "").replace(/'/g, "&#39;");
           var nm = row.nombre.replace(/'/g, "&#39;");
